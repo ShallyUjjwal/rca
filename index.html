@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiggy repeat order decline RCA</title>
+<meta name="claude:search" content="A product management case study report analysing an 18% drop in repeat orders on a food delivery app in Bengaluru. It walks from problem statement through customer segments, delivery-stage timings, a root cause tree, recommendations and a pilot plan, with bar charts. All figures are simulated for the exercise. Also known as an RCA report or APM portfolio case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a single-column report with a sticky section index; evidence tables and bar charts carry the argument; hypothesis chain at the end. */
+:root{
+  --bg:#f7f5f1; --surface:#ffffff; --ink:#1f2328; --muted:#5d646c; --line:#dfdbd3;
+  --accent:#d9480f; --accent-soft:#fbe9e0; --earlier:#8a93a0; --current:#d9480f;
+  --warn:#9a6700; --warn-soft:#fff4d6;
+  --font-display:'Fraunces',Georgia,serif; --font-body:'IBM Plex Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#16181b; --surface:#1e2125; --ink:#e8e6e1; --muted:#a0a7b0; --line:#33373d;
+    --accent:#ff8a5c; --accent-soft:#3a2418; --earlier:#7b8490; --current:#ff8a5c;
+    --warn:#e3b341; --warn-soft:#33290f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#16181b; --surface:#1e2125; --ink:#e8e6e1; --muted:#a0a7b0; --line:#33373d;
+  --accent:#ff8a5c; --accent-soft:#3a2418; --earlier:#7b8490; --current:#ff8a5c;
+  --warn:#e3b341; --warn-soft:#33290f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:48px}
+nav.idx{position:sticky;top:24px;align-self:start;padding-top:56px;font-size:14px}
+nav.idx a{display:block;color:var(--muted);text-decoration:none;padding:5px 0;border-left:2px solid var(--line);padding-left:12px}
+nav.idx a:hover,nav.idx a:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+main{padding:56px 0 80px;min-width:0}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px);margin:8px 0 12px}
+h2{font-size:26px;margin:0 0 14px}
+h3{font-size:19px;margin:24px 0 8px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+header.top{padding-bottom:28px}
+.tag{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:99px}
+.lede{font-size:18px;color:var(--muted);max-width:62ch}
+p{max-width:68ch;margin:0 0 12px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:20px}
+.meta div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.meta b{display:block;font-size:12px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.notice{background:var(--warn-soft);border-left:4px solid var(--warn);padding:12px 16px;border-radius:4px;max-width:68ch;margin:16px 0;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.tile .n{font-family:var(--font-display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .l{font-size:14px;color:var(--muted)}
+.tile .n small{font-size:14px;color:var(--accent);font-family:var(--font-body);font-weight:600}
+.tablewrap{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;background:var(--surface);border:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:var(--bg)}
+tr.hl td{background:var(--accent-soft);font-weight:600}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;margin:14px 0 18px}
+.chart h4{margin:0 0 12px;font-size:14px;font-weight:600}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;margin:8px 0;font-size:14px}
+.bars{display:flex;flex-direction:column;gap:4px}
+.bar{height:18px;border-radius:3px;position:relative;min-width:2px}
+.bar span{position:absolute;left:calc(100% + 6px);top:0;line-height:18px;font-size:12px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.e{background:var(--earlier)} .c{background:var(--current)} .s{background:var(--accent)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.obs{border-left:3px solid var(--accent);padding-left:14px;margin:12px 0;max-width:68ch}
+.tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.tree .root{grid-column:1/-1;text-align:center;background:var(--accent);color:#fff;border-radius:8px;padding:12px;font-weight:600}
+:root[data-theme="dark"] .tree .root{color:#16181b}
+.branch{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.branch.lead{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.branch h4{margin:0 0 6px;font-size:15px}
+.branch ul{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+.chain{display:flex;flex-direction:column;gap:0;margin:16px 0;max-width:560px}
+.chain div{background:var(--surface);border:1px solid var(--line);padding:10px 14px;border-radius:6px;position:relative}
+.chain div+div{margin-top:18px}
+.chain div+div::before{content:"\2193";position:absolute;top:-19px;left:20px;color:var(--accent);font-weight:700}
+.chain small{display:block;color:var(--muted)}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+footer{font-size:13px;color:var(--muted);padding-top:24px;border-top:1px solid var(--line)}
+@media (max-width:820px){
+  .wrap{grid-template-columns:1fr;gap:0}
+  nav.idx{display:none}
+  .row{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="idx" aria-label="Sections">
+  <a href="#summary">The short version</a>
+  <a href="#problem">What I was asked</a>
+  <a href="#areas">Where I looked</a>
+  <a href="#segments">Who dropped</a>
+  <a href="#ops">Operations</a>
+  <a href="#experience">Experience vs orders</a>
+  <a href="#tree">Possible causes</a>
+  <a href="#assignment">Delivery deep dive</a>
+  <a href="#hypothesis">My theory</a>
+  <a href="#recs">What I'd do</a>
+  <a href="#pilot">Testing it</a>
+  <a href="#learned">What I learned</a>
+  <a href="#conclusion">Where I landed</a>
+</nav>
+<main>
+<header class="top">
+  <span class="tag">My PM case study · practice project</span>
+  <h1>Why are Swiggy's repeat orders declining in Bengaluru?</h1>
+  <p class="lede">I worked through this as a practice problem: what I asked first, what the numbers pointed to, and what I would do about it.</p>
+  <div class="meta">
+    <div><b>Company</b>Swiggy</div>
+    <div><b>Problem</b>18% decline in monthly repeat orders</div>
+    <div><b>Period</b>Last two months (case prompt)</div>
+    <div><b>Method</b>Segmentation, delivery funnel, RCA tree</div>
+  </div>
+  <div class="notice"><strong>About the data:</strong> the numbers are illustrative, not taken from Swiggy. They are only set up to run the analysis.</div>
+</header>
+
+<section id="summary">
+  <h2>The short version</h2>
+  <p>The brief was that repeat orders in Bengaluru dropped 18% in two months. I looked at customers, delivery, pricing, restaurants, the app and outside factors. In the case data, delivery kept coming up, so that is where I spent most of my time.</p>
+  <div class="tiles">
+    <div class="tile"><div class="n">10,000 → 8,000</div><div class="l">Active delivery partners <small>−20%</small></div></div>
+    <div class="tile"><div class="n">32 → 41 min</div><div class="l">Average delivery time <small>+28%</small></div></div>
+    <div class="tile"><div class="n">3 → 11 min</div><div class="l">Partner assignment time <small>+8 min</small></div></div>
+  </div>
+  <p>Complaints about late delivery and delivery charges went up too. My best guess is that there aren't enough delivery partners and orders take too long to get assigned, with higher delivery fees making it worse. It's a guess. I'd need real order, customer and partner data to say more.</p>
+</section>
+
+<section id="problem">
+  <h2>What I was asked</h2>
+  <p>Monthly repeat orders in Bengaluru are down 18% over two months. That matters because people who keep coming back are where most of the long-term value is.</p>
+  <p>Before anything else I had to pin down what "repeat order" means. I took it as a customer placing another order after an earlier one, not someone tapping the reorder button. With real data I'd also check what the 18% is measured against, over what window, and whether it's a drop in order count or in rate.</p>
+  <p>The goal: work out what's behind the drop and suggest fixes we can measure.</p>
+</section>
+
+<section id="areas">
+  <h2>Where I looked</h2>
+  <div class="tree" style="margin-top:0">
+    <div class="branch"><h4>Customer behaviour</h4><ul><li>Frequency, churn, changing preferences</li></ul></div>
+    <div class="branch lead"><h4>Delivery experience</h4><ul><li>Partner availability, assignment, delivery time</li></ul></div>
+    <div class="branch"><h4>Pricing</h4><ul><li>Delivery and platform fees, discounts</li></ul></div>
+    <div class="branch"><h4>Restaurant experience</h4><ul><li>Quality, cancellations, missing items</li></ul></div>
+    <div class="branch"><h4>Product experience</h4><ul><li>App performance, checkout, tracking</li></ul></div>
+    <div class="branch"><h4>External factors</h4><ul><li>Competition, weather, economy</li></ul></div>
+  </div>
+</section>
+
+<section id="segments">
+  <h2>Who dropped the most</h2>
+  <p>My first question was who is actually ordering less.</p>
+  <div class="chart" role="img" aria-label="Repeat-order decline: new 5 percent, existing 25 percent, high-frequency 32 percent">
+    <h4>Repeat-order decline by customer segment (%)</h4>
+    <div class="row"><div>New customers</div><div class="bars"><div class="bar s" style="width:calc(5/36*100%)"><span>5%</span></div></div></div>
+    <div class="row"><div>Existing customers</div><div class="bars"><div class="bar s" style="width:calc(25/36*100%)"><span>25%</span></div></div></div>
+    <div class="row"><div>High-frequency</div><div class="bars"><div class="bar s" style="width:calc(32/36*100%)"><span>32%</span></div></div></div>
+  </div>
+  <div class="obs">Regulars are hurting most, and new customers barely moved. So I don't think this is an acquisition problem. Something got worse for people who already order a lot. Next I'd compare cohorts by delivery experience and fees, and check whether those customers are ordering less or have gone quiet altogether. I'd also make sure high-frequency customers aren't counted twice inside the existing group.</div>
+</section>
+
+<section id="ops">
+  <h2>What changed in operations</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Metric</th><th>Earlier</th><th>Current</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td>Active delivery partners</td><td>10,000</td><td>8,000</td><td>−20%</td></tr>
+      <tr><td>Average delivery time</td><td>32 min</td><td>41 min</td><td>+28%</td></tr>
+      <tr><td>Restaurant cancellation rate</td><td>4%</td><td>7%</td><td>+3 pts</td></tr>
+      <tr><td>Customer complaint rate</td><td>5%</td><td>11%</td><td>more than doubled</td></tr>
+      <tr><td>Delivery charge</td><td>₹20</td><td>₹35</td><td>+75%</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Complaint categories</h3>
+  <div class="chart" role="img" aria-label="Complaint change: late delivery 35 percent, food quality 12, high delivery charges 40, missing items 8">
+    <h4>Change in complaints vs previous period (%)</h4>
+    <div class="row"><div>Late delivery</div><div class="bars"><div class="bar s" style="width:calc(35/44*100%)"><span>+35%</span></div></div></div>
+    <div class="row"><div>Food quality</div><div class="bars"><div class="bar s" style="width:calc(12/44*100%)"><span>+12%</span></div></div></div>
+    <div class="row"><div>High delivery charges</div><div class="bars"><div class="bar s" style="width:calc(40/44*100%)"><span>+40%</span></div></div></div>
+    <div class="row"><div>Missing items</div><div class="bars"><div class="bar s" style="width:calc(8/44*100%)"><span>+8%</span></div></div></div>
+  </div>
+  <p>Late delivery and delivery charges both jumped. That tells me where to dig, but it doesn't prove either is the cause.</p>
+</section>
+
+<section id="experience">
+  <h2>Do bad experiences line up with fewer orders?</h2>
+  <div class="chart" role="img" aria-label="Repeat-order decline: delay only 30, higher charges only 12, both 45, neither 5">
+    <h4>Repeat-order decline by experience group (%)</h4>
+    <div class="row"><div>Delay only</div><div class="bars"><div class="bar s" style="width:calc(30/50*100%)"><span>30%</span></div></div></div>
+    <div class="row"><div>Higher charges only</div><div class="bars"><div class="bar s" style="width:calc(12/50*100%)"><span>12%</span></div></div></div>
+    <div class="row"><div>Both</div><div class="bars"><div class="bar s" style="width:calc(45/50*100%)"><span>45%</span></div></div></div>
+    <div class="row"><div>Neither</div><div class="bars"><div class="bar e" style="width:calc(5/50*100%)"><span>5%</span></div></div></div>
+  </div>
+  <p>People who got both delays and higher charges dropped the most. Delays on their own hurt more than higher charges on their own. I'm careful here, because this is only a pattern. Where people live, when they order and how often they ordered before could explain part of it.</p>
+</section>
+
+<section id="tree">
+  <h2>Mapping the possible causes</h2>
+  <div class="tree">
+    <div class="root">Problem: 18% decline in repeat orders</div>
+    <div class="branch"><h4>Customer behaviour</h4><ul><li>Reduced order frequency</li><li>Customer churn</li><li>Competitor switching</li></ul></div>
+    <div class="branch lead"><h4>Delivery experience <span class="pill">my focus</span></h4><ul><li>Fewer active partners</li><li>Longer assignment time</li><li>Longer pickup distance</li><li>Late deliveries</li></ul></div>
+    <div class="branch"><h4>Pricing and value</h4><ul><li>Higher delivery charges</li><li>Platform fees</li><li>Fewer discounts</li><li>Surge pricing</li></ul></div>
+    <div class="branch"><h4>Restaurant experience</h4><ul><li>Food quality</li><li>Cancellations</li><li>Missing items</li></ul></div>
+    <div class="branch"><h4>Product experience</h4><ul><li>App performance</li><li>Checkout failures</li><li>Tracking issues</li></ul></div>
+    <div class="branch"><h4>External factors</h4><ul><li>Competitor offers</li><li>Weather disruptions</li><li>Economic pressure</li></ul></div>
+  </div>
+  <p style="margin-top:12px;color:var(--muted);font-size:14px">These are possible explanations, not confirmed ones. I have no data yet on competitors, weather, the app or restaurants.</p>
+</section>
+
+<section id="assignment">
+  <h2>Digging into delivery</h2>
+  <div class="chart" role="img" aria-label="Minutes per delivery stage, earlier vs current">
+    <h4>Minutes spent at each delivery stage</h4>
+    <div class="row"><div>Order acceptance</div><div class="bars"><div class="bar e" style="width:calc(2/13*100%)"><span>2</span></div><div class="bar c" style="width:calc(2/13*100%)"><span>2</span></div></div></div>
+    <div class="row"><div>Restaurant prep</div><div class="bars"><div class="bar e" style="width:calc(12/13*100%)"><span>12</span></div><div class="bar c" style="width:calc(13/13*100%)"><span>13</span></div></div></div>
+    <div class="row"><div><strong>Partner assignment</strong></div><div class="bars"><div class="bar e" style="width:calc(3/13*100%)"><span>3</span></div><div class="bar c" style="width:calc(11/13*100%)"><span>11</span></div></div></div>
+    <div class="row"><div>Pickup travel</div><div class="bars"><div class="bar e" style="width:calc(5/13*100%)"><span>5</span></div><div class="bar c" style="width:calc(6/13*100%)"><span>6</span></div></div></div>
+    <div class="row"><div>Delivery to customer</div><div class="bars"><div class="bar e" style="width:calc(10/13*100%)"><span>10</span></div><div class="bar c" style="width:calc(9/13*100%)"><span>9</span></div></div></div>
+    <div class="legend"><span><i class="e"></i>Earlier (32 min total)</span><span><i class="c"></i>Current (41 min total)</span></div>
+  </div>
+  <p>Delivery time went up by 9 minutes in total, and 8 of those minutes come from partner assignment. Restaurant prep, pickup travel and the final delivery barely changed.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Assignment metric</th><th>Earlier</th><th>Current</th></tr></thead>
+    <tbody>
+      <tr><td>Assignment acceptance</td><td>90%</td><td>65%</td></tr>
+      <tr><td>Average assignment attempts</td><td>1.2</td><td>2.8</td></tr>
+      <tr><td>System processing time</td><td>20 sec</td><td>22 sec</td></tr>
+    </tbody>
+  </table></div>
+  <p>The system itself isn't slower (20 vs 22 seconds). So I suspect partners are turning orders down, rather than a software problem.</p>
+  <h3>Why would partners say no?</h3>
+  <div class="chart" role="img" aria-label="Rejection reasons: long pickup 35, low earnings 28, unfavourable destination 18, unavailable 12, other 7">
+    <h4>Share of rejection reasons (%)</h4>
+    <div class="row"><div>Long pickup distance</div><div class="bars"><div class="bar s" style="width:calc(35/40*100%)"><span>35%</span></div></div></div>
+    <div class="row"><div>Low expected earnings</div><div class="bars"><div class="bar s" style="width:calc(28/40*100%)"><span>28%</span></div></div></div>
+    <div class="row"><div>Unfavourable destination</div><div class="bars"><div class="bar s" style="width:calc(18/40*100%)"><span>18%</span></div></div></div>
+    <div class="row"><div>Partner unavailable</div><div class="bars"><div class="bar e" style="width:calc(12/40*100%)"><span>12%</span></div></div></div>
+    <div class="row"><div>Other</div><div class="bars"><div class="bar e" style="width:calc(7/40*100%)"><span>7%</span></div></div></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Partner economics</th><th>Earlier</th><th>Current</th></tr></thead>
+    <tbody>
+      <tr><td>Average pickup distance</td><td>2 km</td><td>5 km</td></tr>
+      <tr><td>Earnings per order</td><td>₹45</td><td>₹42</td></tr>
+      <tr><td>Fuel cost per order</td><td>₹8</td><td>₹13</td></tr>
+      <tr class="hl"><td>Earnings after fuel</td><td>₹37</td><td>₹29 (−21.6%)</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:14px;color:var(--muted)">Simplified: excludes incentives, waiting time and other partner costs.</p>
+</section>
+
+<section id="hypothesis">
+  <h2>What I think is going on</h2>
+  <p>My working theory, which I haven't proven:</p>
+  <div class="chain">
+    <div>Fewer active partners<small>10,000 → 8,000</small></div>
+    <div>Longer pickups, less attractive earnings<small>2 km → 5 km; ₹37 → ₹29 after fuel</small></div>
+    <div>More rejections and retries<small>Acceptance 90% → 65%</small></div>
+    <div>Longer assignment<small>3 → 11 min</small></div>
+    <div>Slower delivery, more complaints<small>32 → 41 min</small></div>
+    <div>Fewer repeat orders<small>Strongest among regular customers</small></div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hypothesis</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Partner availability fell</td><td>Supported by simulated data</td></tr>
+      <tr><td>Assignment is the bottleneck</td><td>Strong operational signal</td></tr>
+      <tr><td>Delays are linked to fewer repeat orders</td><td>Strong association</td></tr>
+      <tr><td>Pickup distance and earnings drive rejections</td><td>Plausible</td></tr>
+      <tr><td>Higher charges contribute</td><td>Plausible</td></tr>
+      <tr><td>Restaurant experience contributes</td><td>Needs investigation</td></tr>
+      <tr><td>Competitors are taking customers</td><td>Not established, no data</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every step in that chain is an assumption until I can check it against order-level and partner-level data.</p>
+</section>
+
+<section id="recs">
+  <h2>What I'd do about it</h2>
+  <p>Each idea below targets a specific link in the chain, so I can tell afterwards which one actually moved the numbers.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Idea</th><th>What exactly changes</th><th>Link it targets</th></tr></thead>
+    <tbody>
+      <tr><td>Nearest-partner matching</td><td>Cap pickup distance at about 3 km and offer the order to the closest available partners first</td><td>Long pickups, retries</td></tr>
+      <tr><td>Distance-based pay</td><td>Add a pickup-distance bonus once a pickup passes 3 km, so long trips stop being a loss</td><td>Low earnings after fuel</td></tr>
+      <tr><td>Peak-hour incentives</td><td>Pay a bonus for being online in zones and hours where supply is short</td><td>Fewer active partners</td></tr>
+      <tr><td>Order batching</td><td>Let one partner pick up two nearby orders from the same area</td><td>Partner efficiency, earnings</td></tr>
+      <tr><td>Honest delay messages</td><td>Show a realistic ETA and a delay notice before the customer gets anxious</td><td>Complaints</td></tr>
+      <tr><td>Clearer fees</td><td>Show the full fee breakdown before checkout</td><td>Charge complaints</td></tr>
+      <tr><td>Cancellation watch</td><td>Flag restaurants with repeated cancellations and fix or deprioritise them</td><td>Cancellations</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>What I'd do first</h3>
+  <p>My own judgement of impact and effort, to be checked with engineering and operations.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Idea</th><th>Impact</th><th>Effort</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>Nearest-partner matching</td><td>High</td><td>Medium</td><td>Start now</td></tr>
+      <tr class="hl"><td>Distance-based pay</td><td>High</td><td>Medium</td><td>Start now</td></tr>
+      <tr><td>Peak-hour incentives</td><td>High</td><td>Medium</td><td>Next</td></tr>
+      <tr><td>Honest delay messages</td><td>Medium</td><td>Low</td><td>Quick win</td></tr>
+      <tr><td>Clearer fees</td><td>Medium</td><td>Low</td><td>Quick win</td></tr>
+      <tr><td>Cancellation watch</td><td>Medium</td><td>Medium</td><td>Next</td></tr>
+      <tr><td>Order batching</td><td>Medium</td><td>High</td><td>Later</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Separating delays from delivery fees</h3>
+  <p>Higher fees and slower delivery arrived at the same time, so I can't yet say which one is costing orders. To separate them I'd compare customers in zones where fees rose but delivery stayed fast with customers where delivery slowed but fees stayed flat. If I could, I'd also run a small fee test in a few zones with normal delivery times and see whether repeat orders move.</p>
+</section>
+
+<section id="pilot">
+  <h2>How I'd test it</h2>
+  <p>I wouldn't roll anything out citywide first. I'd run a six-week pilot in a few Bengaluru zones and compare them with similar zones left alone: baseline in week 1, design in week 2, run it in weeks 3 and 4, analyse in week 5, then decide in week 6 whether to expand, adjust or stop.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Metric</th><th>Illustrative baseline</th><th>Proposed target</th></tr></thead>
+    <tbody>
+      <tr><td>Assignment acceptance</td><td>65%</td><td>85%</td></tr>
+      <tr><td>Assignment time</td><td>11 min</td><td>5 min</td></tr>
+      <tr><td>On-time delivery</td><td>70%</td><td>90%</td></tr>
+      <tr><td>Complaint rate</td><td>11%</td><td>6%</td></tr>
+      <tr><td>Repeat-order index</td><td>68</td><td>85</td></tr>
+    </tbody>
+  </table></div>
+  <p>I'd also watch partner earnings after costs, cancellations and delivery cost per order, so that fixing the customer side doesn't quietly break the economics. These targets are my own pilot goals, not Swiggy benchmarks, and an index of 85 isn't a promise of winning back the full 18%.</p>
+</section>
+
+<section id="learned">
+  <h2>What I took from this</h2>
+  <p>The segment split changed the whole direction: because regulars fell far more than new customers, I stopped thinking about acquisition. Breaking delivery time into stages mattered even more. Without it, "delivery is slow" would have sent me after the wrong fix.</p>
+  <p>The part I'm least sure about is how much the fees matter compared with the delays. I'd want that settled with real data before spending on a solution.</p>
+</section>
+
+<section id="conclusion">
+  <h2>Where I landed</h2>
+  <p>I think the main culprits are too few delivery partners and slow assignment, with higher delivery fees and restaurant cancellations possibly adding to it.</p>
+  <p>But the figures are illustrative, so this isn't a confirmed diagnosis. To confirm it I'd want real customer, order and partner data, conversations with delivery partners, and the pilot above.</p>
+</section>
+
+<footer>A practice case study using illustrative figures, not Swiggy's actual data.</footer>
+</main>
+</div>
+</body>
+</html>
