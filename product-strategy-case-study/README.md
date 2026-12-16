@@ -281,4 +281,6 @@ No targets are set because there is no data. Set them after Phase 1, when there 
 - **Indus Valley:** NCERT Class 12, Themes in Indian History, chapter 1; Wikipedia, Indus Valley Civilisation. Artefact photos from Wikimedia Commons (CC0 or public domain).
 - **Traditions:** Elle India, "A journey through India's beauty"; The Better India, Harappa grooming finds. Secondary sources only.
 
-**Detail files:** [market sizing](docs/01-discovery-and-market-sizing.md) · [competitors](docs/02-competitor-analysis.md) · [pricing](docs/03-pricing-and-unit-economics.md) · [research plan](docs/04-customer-research-plan.md) · [go-to-market](docs/06-go-to-market.md) · [product strategy](docs/08-product-strategy.md)
+**Presentation:** [PDF](UGLY-Product-Strategy-v5-Editorial.pdf) · [PPT](UGLY-Product-Strategy-v5-Editorial.pptx). Some photos in the deck are third-party references, labelled "not ours" on the slides.
+
+**Detail files (docs):** [market sizing](docs/01-discovery-and-market-sizing.md) · [competitors](docs/02-competitor-analysis.md) · [pricing](docs/03-pricing-and-unit-economics.md) · [research plan](docs/04-customer-research-plan.md) · [go-to-market](docs/06-go-to-market.md) · [product strategy](docs/08-product-strategy.md)
